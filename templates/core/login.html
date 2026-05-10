@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}Sign In — PhotoShare{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-visual">
+    <div class="auth-visual-content">
+      <div class="auth-logo">◈ PhotoShare</div>
+      <p class="auth-tagline">Share your world through the lens. Discover stories in every frame.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <h1>Welcome back</h1>
+      <p class="auth-subtitle">Sign in to your account</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% if form.non_field_errors %}
+        <div style="color:#f05a5a;margin-bottom:16px;font-size:13px">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+      <div class="auth-switch">
+        New here? <a href="{% url 'register' %}">Create a viewer account</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

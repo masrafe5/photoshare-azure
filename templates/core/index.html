@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+{% block title %}PhotoShare — Discover Beautiful Photography{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block content %}
+<div class="landing-hero">
+  <div class="landing-hero-content">
+    <div class="landing-logo">◈ PhotoShare</div>
+    <p class="landing-sub">A community for photographers and storytellers. Share your world.</p>
+    <div class="landing-cta">
+      <a href="{% url 'login' %}" class="btn btn-primary" style="width:auto">Sign In</a>
+      <a href="{% url 'register' %}" class="btn btn-secondary">Join as Viewer</a>
+    </div>
+  </div>
+</div>
+{% if photos %}
+<div class="landing-grid">
+  <h2>Featured Photos</h2>
+  <div class="photo-grid">
+    {% for photo in photos %}
+    <div class="photo-card" onclick="window.location='{% url 'login' %}'">
+      <img src="{{ photo.get_image_url }}" alt="{{ photo.title }}" class="photo-card-img" loading="lazy">
+      <div class="photo-card-body">
+        <div class="photo-card-title">{{ photo.title }}</div>
+        <div class="photo-card-meta">by {{ photo.creator.username }}{% if photo.location %} · {{ photo.location }}{% endif %}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

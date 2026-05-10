@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ photo.title }} — PhotoShare{% endblock %}
+{% block content %}
+<div class="photo-detail-layout">
+
+  <!-- Left: Image -->
+  <div>
+    <a href="{% if user.is_creator %}{% url 'creator_dashboard' %}{% else %}{% url 'consumer_dashboard' %}{% endif %}" class="back-link">
+      ← Back
+    </a>
+    <div class="photo-main-image">
+      <img src="{{ photo.get_image_url }}" alt="{{ photo.title }}">
+    </div>
+  </div>
+
+  <!-- Right: Info + Comments -->
+  <div class="photo-sidebar">
+    <h1 class="photo-sidebar-title">{{ photo.title }}</h1>
+
+    <div class="photo-meta">
+      <span>📷 {{ photo.creator.username }}</span>
+      {% if photo.location %}<span>📍 {{ photo.location }}</span>{% endif %}
+      <span>👁 {{ photo.view_count }} views</span>
+      <span>🕐 {{ photo.created_at|date:"M d, Y" }}</span>
+    </div>
+
+    {% if photo.caption %}
+    <p class="photo-caption">{{ photo.caption }}</p>
+    {% endif %}
+
+    {% if photo.get_people_list %}
+    <div class="photo-info-block">
+      <div class="photo-info-label">People Present</div>
+      <div class="photo-info-value">
+        {% for person in photo.get_people_list %}
+          <span class="tag">{{ person }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if photo.get_tags_list %}
+    <div class="photo-card-tags" style="margin-bottom:16px">
+      {% for tag in photo.get_tags_list %}
+      <span class="tag">{{ tag }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Rating Widget -->
+    <div class="photo-info-block" data-photo-id="{{ photo.pk }}" id="ratingBlock">
+      <div class="photo-info-label">Rating</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <span class="current-rating" id="currentRating">{{ photo.average_rating }}</span>
+        <span class="rating-label">/ 5 ({{ photo.rating_count }} rating{{ photo.rating_count|pluralize }})</span>
+      </div>
+
+      {% if not user.is_creator %}
+      <div class="rating-widget">
+        <div class="photo-info-label">Your rating:</div>
+        <div class="stars-input" data-user-rating="{{ user_rating|default:0 }}">
+          {% csrf_token %}
+          {% for i in "12345" %}
+          <button type="button" class="star-btn {% if user_rating and forloop.counter <= user_rating %}filled{% endif %}"
+                  data-value="{{ forloop.counter }}">★</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Comments -->
+    <div class="comments-section">
+      <h3>Comments ({{ comments.count }})</h3>
+
+      {% for comment in comments %}
+      <div class="comment-item">
+        <div class="comment-header">
+          <div class="comment-avatar">{{ comment.author.username|first|upper }}</div>
+          <span class="comment-author">{{ comment.author.username }}</span>
+          <span class="comment-date">{{ comment.created_at|date:"M d, Y" }}</span>
+        </div>
+        <p class="comment-text">{{ comment.text }}</p>
+      </div>
+      {% empty %}
+      <p style="color:var(--text3);font-size:13px">No comments yet. Be the first!</p>
+      {% endfor %}
+
+      {% if not user.is_creator %}
+      <div class="add-comment-form">
+        <form method="post" action="{% url 'add_comment' photo.pk %}">
+          {% csrf_token %}
+          {{ comment_form.text }}
+          <button type="submit" class="btn btn-secondary btn-sm" style="margin-top:10px">Add Comment</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

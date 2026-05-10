@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block title %}Create Account — PhotoShare{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-visual">
+    <div class="auth-visual-content">
+      <div class="auth-logo">◈ PhotoShare</div>
+      <p class="auth-tagline">Join thousands of photo enthusiasts. Explore, comment, and rate amazing photography.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Join as a viewer — discover and engage with photos</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<ul class="errorlist">{% for e in form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<ul class="errorlist">{% for e in form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+      <div class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

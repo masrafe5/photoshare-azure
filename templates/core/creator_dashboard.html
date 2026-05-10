@@ -1,0 +1,141 @@
+{% extends 'core/base.html' %}
+{% block title %}Creator Studio — PhotoShare{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <!-- SIDEBAR: Upload Panel -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Creator Studio</div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-num">{{ stats.total_photos }}</span>
+        <span class="stat-label">Photos</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{{ stats.total_views }}</span>
+        <span class="stat-label">Views</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{{ stats.total_comments }}</span>
+        <span class="stat-label">Comments</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" style="color:var(--gold)">{{ stats.avg_rating|floatformat:1 }}</span>
+        <span class="stat-label">Avg. Rating</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Upload Form -->
+    <div class="sidebar-title">Upload Photo</div>
+    <form method="post" enctype="multipart/form-data" id="uploadForm">
+      {% csrf_token %}
+
+      <!-- Drop zone -->
+      <div class="upload-zone" id="uploadZone">
+        <span class="upload-icon">📷</span>
+        <p>Drop your photo here</p>
+        <small>JPG, PNG, WEBP · up to 50MB</small>
+      </div>
+      <input type="file" name="image" class="file-input" id="id_image" accept="image/*" required>
+      <img class="upload-preview" id="uploadPreview" alt="Preview">
+
+      <div class="form-section">
+        <div class="form-section-title">Photo Details</div>
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          {{ form.title }}
+          {% if form.title.errors %}<ul class="errorlist">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Caption</label>
+          {{ form.caption }}
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Metadata</div>
+        <div class="form-group">
+          <label class="form-label">📍 Location</label>
+          {{ form.location }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">👥 People Present</label>
+          {{ form.people_present }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">🏷 Tags</label>
+          {{ form.tags }}
+        </div>
+      </div>
+
+      <div class="checkbox-wrap" style="margin-bottom:20px">
+        {{ form.is_public }}
+        <label for="id_is_public" class="form-label" style="margin:0;cursor:pointer">Make photo public</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <span>Upload Photo</span>
+      </button>
+    </form>
+  </aside>
+
+  <!-- CONTENT AREA -->
+  <div class="content-area">
+    <div class="content-header">
+      <h2>My Photos <span style="color:var(--text3);font-weight:400;font-size:16px">({{ photos.paginator.count }})</span></h2>
+    </div>
+
+    {% if photos %}
+    <div class="photo-grid">
+      {% for photo in photos %}
+      <div class="photo-card">
+        <a href="{% url 'photo_detail' photo.pk %}">
+          <img src="{{ photo.get_image_url }}" alt="{{ photo.title }}" class="photo-card-img" loading="lazy">
+        </a>
+        <div class="photo-card-body">
+          <div class="photo-card-title">{{ photo.title }}</div>
+          <div class="photo-card-meta">
+            {% if photo.location %}📍 {{ photo.location }}{% endif %}
+          </div>
+          {% if photo.get_tags_list %}
+          <div class="photo-card-tags">
+            {% for tag in photo.get_tags_list|slice:":3" %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="photo-card-footer">
+          <span>👁 {{ photo.view_count }}</span>
+          <span>💬 {{ photo.comments.count }}</span>
+          <span class="rating-stars">{% if photo.average_rating %}★ {{ photo.average_rating }}{% else %}—{% endif %}</span>
+          {% if not photo.is_public %}<span title="Private" style="color:var(--text3)">🔒</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if photos.has_other_pages %}
+    <div class="pagination">
+      {% if photos.has_previous %}<a href="?page={{ photos.previous_page_number }}" class="page-link">‹</a>{% endif %}
+      {% for p in photos.paginator.page_range %}
+        <a href="?page={{ p }}" class="page-link {% if p == photos.number %}active{% endif %}">{{ p }}</a>
+      {% endfor %}
+      {% if photos.has_next %}<a href="?page={{ photos.next_page_number }}" class="page-link">›</a>{% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">📷</span>
+      <h3>No photos yet</h3>
+      <p>Upload your first photo using the panel on the left.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

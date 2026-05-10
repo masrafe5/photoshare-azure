@@ -1,0 +1,90 @@
+{% extends 'core/base.html' %}
+{% block title %}Discover — PhotoShare{% endblock %}
+{% block content %}
+<div class="consumer-layout">
+  <div class="search-hero">
+    <h1>Discover Photos</h1>
+    <p>Explore stunning photography from creators around the world</p>
+    <form method="get" action="{% url 'consumer_dashboard' %}">
+      <div class="search-bar-wrap">
+        <input type="text" name="q" class="search-bar" value="{{ query }}" placeholder="Search by title, location, tags, people...">
+        <button type="submit" class="search-btn">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" action="{% url 'consumer_dashboard' %}">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <div class="filters-bar">
+      <span class="results-count">
+        {% if query %}
+          <strong>{{ total }}</strong> result{{ total|pluralize }} for "<em>{{ query }}</em>"
+        {% else %}
+          <strong>{{ total }}</strong> photos
+        {% endif %}
+      </span>
+      <label style="font-size:13px;color:var(--text2)">Location:</label>
+      <input type="text" name="location" value="{{ request.GET.location }}" class="filter-select" placeholder="Any location" style="width:150px">
+      <label style="font-size:13px;color:var(--text2)">Sort:</label>
+      <select name="sort" class="filter-select" onchange="this.form.submit()">
+        <option value="newest" {% if request.GET.sort == 'newest' or not request.GET.sort %}selected{% endif %}>Newest</option>
+        <option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Oldest</option>
+        <option value="top_rated" {% if request.GET.sort == 'top_rated' %}selected{% endif %}>Top Rated</option>
+        <option value="most_viewed" {% if request.GET.sort == 'most_viewed' %}selected{% endif %}>Most Viewed</option>
+      </select>
+    </div>
+  </form>
+
+  {% if photos %}
+  <div class="photo-grid">
+    {% for photo in photos %}
+    <a href="{% url 'photo_detail' photo.pk %}" style="text-decoration:none">
+      <div class="photo-card">
+        <img src="{{ photo.get_image_url }}" alt="{{ photo.title }}" class="photo-card-img" loading="lazy">
+        <div class="photo-card-body">
+          <div class="photo-card-title">{{ photo.title }}</div>
+          <div class="photo-card-meta">
+            by <strong>{{ photo.creator.username }}</strong>
+            {% if photo.location %} · 📍 {{ photo.location }}{% endif %}
+          </div>
+          {% if photo.get_tags_list %}
+          <div class="photo-card-tags">
+            {% for tag in photo.get_tags_list|slice:":3" %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="photo-card-footer">
+          <span>👁 {{ photo.view_count }}</span>
+          <span>💬 {{ photo.comments.count }}</span>
+          <span class="rating-stars">
+            {% if photo.average_rating %}★ {{ photo.average_rating }}{% else %}—{% endif %}
+          </span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if photos.has_other_pages %}
+  <div class="pagination">
+    {% if photos.has_previous %}<a href="?{% if query %}q={{ query }}&{% endif %}page={{ photos.previous_page_number }}" class="page-link">‹</a>{% endif %}
+    {% for p in photos.paginator.page_range %}
+      <a href="?{% if query %}q={{ query }}&{% endif %}page={{ p }}" class="page-link {% if p == photos.number %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if photos.has_next %}<a href="?{% if query %}q={{ query }}&{% endif %}page={{ photos.next_page_number }}" class="page-link">›</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">🔍</span>
+    <h3>{% if query %}No photos found{% else %}No photos yet{% endif %}</h3>
+    <p>{% if query %}Try a different search term{% else %}Check back soon for new content{% endif %}</p>
+    {% if query %}<a href="{% url 'consumer_dashboard' %}" class="btn btn-secondary btn-sm" style="margin-top:16px">Clear search</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
